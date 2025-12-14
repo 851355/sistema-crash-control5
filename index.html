@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SISTEMA CRASH CONTROL</title>
+  <style>
+    /* Design limpo e moderno, utilizando a fonte padrão (Inter, Poppins, etc.) */
+    :root{
+      --bg-dark:#0a0d18; 
+      --bg-card:#101525;
+      --neon-cyan:#00f0d6; 
+      --neon-blue:#0093ff;
+      --accent:#ff7a1f; 
+      --text-light:#e6f7ff;
+      --text-muted:#aabfd6;
+      /* Cores de sinalização (mais vibrantes) */
+      --azul-cor:#2f7cff; 
+      --roxo-cor:#a855f7; 
+      --rosa-cor:#ff4d6d;
+    }
+    *{box-sizing:border-box}
+    /* Fonte original mantida: Inter, Poppins, system-ui, etc. */
+    html,body{height:100%;margin:0;font-family:Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Arial;color:var(--text-light);background:var(--bg-dark);}    
+    body{display:flex;flex-direction:column;align-items:center;padding:20px;overflow-x:hidden;}.wrap{width:100%;max-width:980px;}
+
+/* HEADER */
+header{text-align:center;margin-bottom:20px;}
+header h1{
+  margin:0;
+  font-size:28px; 
+  font-weight:900;
+  letter-spacing: 1px;
+  background:linear-gradient(90deg,var(--neon-cyan),var(--neon-blue));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:glowTitle 2.5s infinite alternate;
+}
+@keyframes glowTitle{from{text-shadow:0 0 5px rgba(0,255,255,0.2)}to{text-shadow:0 0 15px rgba(0,255,255,0.6)}} 
+header p.lead{margin:8px 0 0;color:var(--text-muted);opacity:.95;font-size:15px}
+
+/* PANEL */
+.panel{
+  background:var(--bg-card);
+  border:1px solid rgba(0,240,214,0.1); 
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.7);
+  backdrop-filter:blur(4px);
+}
+
+.intro{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.intro .txt{
+    max-width:66%;
+    text-align:left;
+    padding-bottom: 10px;
+}
+.intro h2{margin:0;color:var(--neon-cyan);font-size:17px;font-weight: 700;}
+
+.actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+
+/* BOTÕES */
+.btn{
+  border:0;
+  padding:10px 16px; 
+  border-radius:8px; 
+  font-weight:700;
+  cursor:pointer;
+  color:#fff;
+  font-size:13px; 
+  box-shadow:0 4px 12px rgba(0,0,0,0.5);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.btn:active{transform:translateY(1px); box-shadow:0 0 8px rgba(0,0,0,0.5);}
+.btn-register{
+  background:linear-gradient(90deg,var(--accent),#ff3b1f);
+  box-shadow:0 6px 20px rgba(255,90,20,0.4);
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 12px rgba(255,90,20,0.5)}
+  50%{box-shadow:0 0 20px rgba(255,110,40,0.9)}
+}
+.btn-vip{
+  background:linear-gradient(90deg,#00bfa5,#00e5ff);
+  box-shadow:0 4px 10px rgba(0,200,200,0.3);
+}
+
+.board{margin-top:20px;display:flex;gap:16px;flex-direction:column}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.timer{color:var(--neon-cyan);font-weight:800;font-size:15px}
+.note{
+  color:var(--text-light);
+  padding:8px 12px;
+  border-radius:6px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(255,255,255,0.05);
+  font-size:13px;
+}
+
+.online{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--neon-cyan)}
+.online .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(90deg,#2ff0c9,#00bfa5);box-shadow:0 0 8px rgba(0,255,200,0.6);}
+
+/* ESTILO DE SINAIS (Lista) */
+.box{
+    max-width: 420px;
+    margin: 10px auto 0;
+    text-align: left;
+    padding: 0 10px;
+}
+.sinal{
+    background: #111;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.azul{ color: var(--azul-cor); border: 2px solid var(--azul-cor); box-shadow: 0 0 10px rgba(47, 124, 255, 0.4); }
+.roxo{ color: var(--roxo-cor); border: 2px solid var(--roxo-cor); box-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
+.rosa{ color: var(--rosa-cor); border: 2px solid var(--rosa-cor); box-shadow: 0 0 10px rgba(255, 77, 109, 0.4); }
+
+/* MODAL/POPUP (Bolha) - NOVO ESTILO CENTRALIZADO */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: none; /* Inicia oculto */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background: var(--bg-dark);
+    border: 1px solid rgba(0, 240, 214, 0.1); 
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+    position: relative;
+    text-align: center;
+}
+
+.modal-content h3 {
+    color: var(--neon-cyan);
+    font-size: 20px;
+    margin: 0 0 15px 0;
+    font-weight: 800;
+}
+
+.modal-content p {
+    color: var(--text-light);
+    margin-bottom: 25px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.btn-modal-register {
+    border: 0;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    font-size: 15px;
+    background: linear-gradient(90deg,var(--accent),#ff3b1f);
+    box-shadow: 0 6px 20px rgba(255,90,20,0.4);
+    transition: transform .12s ease;
+}
+
+@media(max-width:600px){
+  .intro .txt{max-width:100%}
+  .actions{justify-content:center;width:100%}
+}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>SISTEMA CRASH CONTROL</h1>
+      <p class="lead">Sinais automáticos 24/24 • Atualização a cada 1 minuto</p>
+    </header>
+    <section class="panel">
+        <div class="intro">
+            <div class="txt">
+                <h2 style="color:var(--neon-cyan);font-size:17px;font-weight: 700; margin:0;">
+                    Prezado jogador, nosso sistema funciona apenas em uma única plataforma. Crie sua conta pelo botão abaixo
+                </h2>
+            </div>
+
+            <div class="actions">
+                <div class="online" title="Pessoas online">
+                    <span class="dot"></span>
+                    <span id="onlineCount">-- pessoas online</span>
+                </div>
+                <button class="btn btn-register" onclick="location.href='https://media1.placard.co.mz/redirect.aspx?pid=5453&bid=1690'">🔥 Criar Conta</button>
+                <button class="btn btn-vip" onclick="window.open('https://whatsapp.com/channel/0029Vb2Za3D9MF8zPesAnW1Q','_blank')">💬 Grupo VIP</button>
+            </div>
+        </div>
+
+        <div class="board">
+            <div class="status-row">
+                <div class="timer" id="proximo">⏳ Próximo bloco de sinais em 60s</div>
+                <div class="note">🔔 Novos sinais automáticos 24/24</div>
+            </div>
+
+            <h3 style="color:var(--neon-cyan);margin:12px 0 8px; font-size: 18px; text-align: center;">✅ ENTRADAS CONFIRMADAS</h3>
+            <div class="box" id="grid"></div>
+
+            <div class="footer-cta" style="margin-top:20px; text-align:center;">
+                <p style="color:var(--text-light); opacity:.9; font-size:14px; margin-bottom: 15px;">
+                    Prezado jogador, nosso sistema funciona apenas em uma única plataforma. Crie sua conta pelo botão abaixo
+                </p>
+                <button class="btn btn-register" onclick="location.href='https://media1.placard.co.mz/redirect.aspx?pid=5453&bid=1690'">🔥 Criar Conta Agora</button>
+            </div>
+
+        </div>
+    </section>
+  </div>
+
+<div id="registrationModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>Caro jogador</h3>
+        <p>
+            Prezado jogador, nosso sistema funciona apenas em uma única plataforma. Crie sua conta pelo botão abaixo
+        </p>
+        <button class="btn-modal-register" onclick="location.href='https://media1.placard.co.mz/redirect.aspx?pid=5453&bid=1690'">
+            🔥 Criar Conta
+        </button>
+    </div>
+</div>
+
+  <script>
+    /***** CONFIG *****/
+    const SINAIS_COUNT = 8;
+    const INTERVAL_SECONDS = 60;       // atualizações dos sinais
+    const ONLINE_MIN = 300;
+    const ONLINE_MAX = 500;
+    const MODAL_INTERVAL_MS = 60000; // Modal reaparece a cada 60s
+    const INITIAL_DELAY_MS = 5000;  // Primeiro modal após 5s
+    const MODAL_DURATION_MS = 5000; // Modal desaparece após 5s
+
+    /***** ELEMENTS ******/
+    const grid = document.getElementById('grid'); 
+    const proximoEl = document.getElementById('proximo');
+    const onlineEl = document.getElementById('onlineCount');
+    const modal = document.getElementById('registrationModal');
+
+    /***** HELPERS ******/
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const shuffle = arr => arr.slice().sort(()=>Math.random()-0.5);
+
+    /***** REGRAS DE PREVISÃO PARA O DISPLAY DE 8 SINAIS ******/
+    function gerarMultiplicadorDisplay(tipo) {
+        if (tipo === "azul") {
+            // 1.00 a 1.99
+            return { tipo: "Azul", classe: "azul", emoji: "🔵", valor: Number((1 + Math.random()).toFixed(2)) };
+        } else if (tipo === "roxo") {
+            // 2.00 a 9.99
+            return { tipo: "Roxo", classe: "roxo", emoji: "🟣", valor: Number((2 + Math.random() * 7.99).toFixed(2)) };
+        } else { // rosa
+            // 10.00 a 50.00
+            return { tipo: "Rosa", classe: "rosa", emoji: "🌹", valor: Number((10 + Math.random() * 40).toFixed(2)) };
+        }
+    }
+
+
+    /***** PREENCHER GRID (BLOCO DE SINAIS) ******/
+    function gerarBloco() {
+        grid.innerHTML = ""; 
+
+        const agora = new Date();
+        // 3 Azuis, 3 Roxos, 2 Rosas (Total 8)
+        const tipos = shuffle(["rosa","rosa","roxo","roxo","roxo","azul","azul","azul"]);
+
+        let segundoBase = Math.floor(rand(10, 30)); 
+        
+        for (let i = 0; i < SINAIS_COUNT; i++) {
+            const tempo = new Date(agora.getTime() + (i * INTERVAL_SECONDS * 1000));
+            
+            segundoBase += Math.floor(rand(4, 9)); 
+            if (segundoBase >= 60) segundoBase -= 60;
+            tempo.setSeconds(segundoBase);
+            
+            const hora = tempo.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+            const m = gerarMultiplicadorDisplay(tipos[i]);
+
+            const div = document.createElement("div");
+            div.className = `sinal ${m.classe}`;
+            // Formato: 🕚HH:MM:SS ➖ Tipo ➖ X.XX X Emoji
+            div.innerHTML = `🕚${hora} ➖ ${m.tipo} ➖ ${m.valor.toFixed(2)}X ${m.emoji}`;
+
+            grid.appendChild(div);
+        }
+    }
+
+    /***** CONTADOR E ONLINE ******/
+    function iniciarContador(){
+      setInterval(()=>{
+        const s = new Date().getSeconds();
+        const restante = INTERVAL_SECONDS - s;
+        proximoEl.textContent = `⏳ Próximo bloco de sinais em ${restante}s`;
+      }, 1000);
+    }
+
+    let currentOnline = Math.floor(rand(ONLINE_MIN, ONLINE_MAX+1));
+    function atualizarOnline(){
+      const delta = Math.floor(rand(-12, 13));
+      currentOnline = Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, currentOnline + delta));
+      onlineEl.textContent = `${currentOnline} pessoas online`;
+      setTimeout(atualizarOnline, Math.floor(rand(3000, 8000)));
+    }
+    
+    /***** LÓGICA DO MODAL (Pop-up centralizado) *****/
+    let reopenTimer; 
+    let closeTimer;  
+    let modalVisible = false;
+
+    function openModal() {
+        if (!modalVisible) {
+            modal.style.display = 'flex';
+            modalVisible = true;
+            
+            // 1. Configura timer para fechar o modal após 5s
+            clearTimeout(closeTimer); 
+            closeTimer = setTimeout(closeModal, MODAL_DURATION_MS);
+
+            // 2. Configura timer para reabrir o modal após 60s
+            clearTimeout(reopenTimer); 
+            reopenTimer = setTimeout(openModal, MODAL_INTERVAL_MS);
+        }
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        modalVisible = false;
+        
+        clearTimeout(closeTimer);
+        
+        // Garante que o timer para reabrir está ativo
+        clearTimeout(reopenTimer);
+        reopenTimer = setTimeout(openModal, MODAL_INTERVAL_MS);
+    }
+
+    // O código para fechar ao clicar fora foi removido.
+
+
+    /***** INICIALIZAÇÃO E INTERVALS ******/
+    gerarBloco();
+    iniciarContador();
+    atualizarOnline();
+
+    // atualiza bloco de sinais a cada INTERVAL_SECONDS (1m)
+    setInterval(gerarBloco, INTERVAL_SECONDS * 1000);
+    
+    // Abre o modal de registo após um pequeno atraso e configura o loop
+    setTimeout(openModal, INITIAL_DELAY_MS);
+  </script>
+</body>
+</html>
